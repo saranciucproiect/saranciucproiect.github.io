@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="85 195 2000 393" role="img" aria-labelledby="title">
+<title id="title">Saranciuc Ion — pasaj rutier în perspectivă</title>
+<g fill="none" stroke="#67E2D3" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke-width="16">
+    <path d="M107 235 2064 217 M107 273 2064 257"/>
+    <path d="M118 235v38 M448 232v38 M752 229v39 M1076 226v39 M1386 223v40 M1708 220v40 M2047 217v40"/>
+    <path d="M107 299H483C511 299 524 331 502 349L232 553H283L618 325Q651 303 687 303Q1064 294 1453 300Q1496 300 1532 324L1863 553H1915L1657 348C1635 331 1638 299 1665 296L2064 285"/>
+  </g>
+  <path stroke-width="14" d="M282 553C470 548 804 498 1052 453 M1122 453C1373 494 1680 547 1863 553"/>
+</g>
+<path fill="#67E2D3" d="M1083 456q0-3 3-3t3 3l1 10h-8z M1082 479q0-3 4-3t4 3l1 21h-10z M1081 521q0-4 5-4t5 4l2 44h-14z"/>
+</svg>

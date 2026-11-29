@@ -54,10 +54,22 @@ if (hero) {
   updateHero();
 }
 
-for (const frame of document.querySelectorAll("[data-video]")) {
+const videoFrames = document.querySelectorAll("[data-video]");
+const siteRoot = new URL("../", document.currentScript.src);
+for (const frame of videoFrames) {
   frame.querySelector("button").addEventListener("click", () => {
+    if (location.protocol === "file:") {
+      const relativePath = location.pathname.slice(siteRoot.pathname.length);
+      const preview = new URL(relativePath, "http://127.0.0.1:8765/");
+      preview.hash = "redare-youtube";
+      location.assign(preview.href);
+      return;
+    }
+
+
     const video = document.createElement("iframe");
     const params = new URLSearchParams({ autoplay: "1", start: frame.dataset.start });
+    video.referrerPolicy = "strict-origin-when-cross-origin";
     video.src = "https://www.youtube-nocookie.com/embed/" + frame.dataset.video + "?" + params;
     video.title = frame.dataset.title;
     video.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
@@ -67,12 +79,50 @@ for (const frame of document.querySelectorAll("[data-video]")) {
   });
 }
 
+if (location.hash === "#redare-youtube" && videoFrames.length) {
+  const frame = videoFrames[0];
+  frame.scrollIntoView({ block: "center" });
+  frame.querySelector(".play").focus({ preventScroll: true });
+}
+
+
 const lightbox = document.querySelector(".lightbox");
 if (lightbox && typeof lightbox.showModal === "function") {
   const image = lightbox.querySelector("img");
   const heading = lightbox.querySelector("strong");
   const description = lightbox.querySelector("p");
   const close = lightbox.querySelector("[data-close]");
+
+  if (document.fullscreenEnabled) {
+    const content = document.createElement("div");
+    content.className = "lightbox-content";
+    content.append(...lightbox.children);
+    lightbox.append(content);
+    const labels = {
+      ro: ["Ecran complet", "Ieși din ecran complet"],
+      en: ["Full screen", "Exit full screen"],
+      ru: ["Полный экран", "Выйти из полноэкранного режима"]
+    };
+    const [enter, exit] = labels[document.documentElement.lang];
+    const full = document.createElement("button");
+    full.type = "button";
+    full.className = "lightbox-fullscreen";
+    full.textContent = "⛶";
+    full.setAttribute("aria-label", enter);
+    close.before(full);
+    full.addEventListener("click", () => {
+      const change = document.fullscreenElement === content
+        ? document.exitFullscreen()
+        : content.requestFullscreen();
+      change.catch(() => {});
+    });
+    document.addEventListener("fullscreenchange", () => {
+      full.setAttribute("aria-label", document.fullscreenElement === content ? exit : enter);
+    });
+    lightbox.addEventListener("close", () => {
+      if (document.fullscreenElement === content) document.exitFullscreen().catch(() => {});
+    });
+  }
   let images = [];
   let index = 0;
   let trigger;
@@ -117,24 +167,144 @@ if (lightbox && typeof lightbox.showModal === "function") {
   lightbox.addEventListener("close", () => trigger?.focus());
 }
 
-const mainNav = document.querySelector(".main-nav");
-if (mainNav) {
-  const button = document.createElement("button");
-  const label = { ro: "Meniu", en: "Menu", ru: "Меню" };
-  button.type = "button";
-  button.className = "menu-toggle";
-  button.textContent = label[document.documentElement.lang];
-  mainNav.id = "main-navigation";
-  button.setAttribute("aria-controls", mainNav.id);
-  button.setAttribute("aria-expanded", "false");
-  mainNav.before(button);
-  button.addEventListener("click", () => {
-    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") === "false"));
+const menu = document.querySelector(".menu-toggle");
+if (menu) {
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") === "false"));
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && button.offsetWidth && button.getAttribute("aria-expanded") === "true") {
-      button.setAttribute("aria-expanded", "false");
-      button.focus();
+    if (event.key === "Escape" && menu.offsetWidth && menu.getAttribute("aria-expanded") === "true") {
+      menu.setAttribute("aria-expanded", "false");
+      menu.focus();
     }
   });
+}
+
+const language = document.documentElement.lang;
+const compactStudy = matchMedia("(max-width: 767px)");
+const studyGroups = document.querySelectorAll(".study-group");
+function updateStudyGroups() {
+  for (const group of studyGroups) group.open = !compactStudy.matches || group === studyGroups[0];
+}
+compactStudy.addEventListener("change", updateStudyGroups);
+updateStudyGroups();
+
+if (lightbox) {
+  let start;
+  lightbox.querySelector("img").addEventListener("touchstart", event => {
+    start = event.touches.length === 1
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+      : null;
+  }, { passive: true });
+  lightbox.querySelector("img").addEventListener("touchend", event => {
+    if (!start || event.touches.length) { start = null; return; }
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      lightbox.querySelector(dx < 0 ? "[data-next]" : "[data-prev]").click();
+    }
+  }, { passive: true });
+  lightbox.querySelector("img").addEventListener("touchcancel", () => { start = null; }, { passive: true });
+}
+
+const copyEmail = document.querySelector("[data-copy-email]");
+if (copyEmail) {
+  copyEmail.hidden = false;
+  copyEmail.addEventListener("click", async () => {
+    const status = document.querySelector(".copy-status");
+    try {
+      await navigator.clipboard.writeText(copyEmail.dataset.copyEmail);
+      status.textContent = copyEmail.dataset.success;
+    } catch {
+      status.textContent = copyEmail.dataset.fallback;
+      const address = document.querySelector(".mail");
+      const selection = getSelection();
+      if (!address || !selection) return;
+
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      selection.removeAllRanges();
+      selection.addRange(range);
+
+      try {
+        if (document.execCommand("copy")) status.textContent = copyEmail.dataset.success;
+      } catch {
+        // Keep the address selected for manual copying.
+      }
+    }
+  });
+}
+
+const backTop = document.createElement("a");
+const backTopLabels = { ro: "Înapoi sus", en: "Back to top", ru: "В начало страницы" };
+backTop.className = "back-top";
+backTop.href = "#";
+backTop.textContent = "↑";
+backTop.setAttribute("aria-label", backTopLabels[language]);
+backTop.hidden = true;
+document.body.append(backTop);
+addEventListener("scroll", () => { backTop.hidden = scrollY < 600; }, { passive: true });
+
+const profileFilm = document.querySelector(".profile-film");
+if (profileFilm) {
+  const automaticPlayback = matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+  function updateProfilePlayback() {
+    if (automaticPlayback.matches && !navigator.connection?.saveData) {
+      profileFilm.play().catch(() => {});
+    } else {
+      profileFilm.pause();
+    }
+  }
+  automaticPlayback.addEventListener("change", updateProfilePlayback);
+  updateProfilePlayback();
+}
+
+const contactForm = document.querySelector(".contact-form");
+if (contactForm) {
+  const submitButton = contactForm.querySelector('button[type="submit"]');
+  const status = contactForm.querySelector(".form-status");
+  const honeypot = contactForm.elements.namedItem("_gotcha");
+  let sending = false;
+
+  contactForm.addEventListener("input", () => {
+    if (!sending) status.textContent = "";
+  });
+
+  contactForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (sending || honeypot.value.trim()) return;
+
+    sending = true;
+    submitButton.disabled = true;
+    status.textContent = contactForm.dataset.pending;
+    const payload = new FormData(contactForm);
+    const fields = contactForm.querySelectorAll(".form-field input, .form-field textarea");
+    for (const field of fields) field.readOnly = true;
+
+    try {
+      const response = await fetch(contactForm.action, {
+        method: "POST",
+        body: payload,
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(15000)
+      });
+      const result = await response.json().catch(() => null);
+      if (response.ok && result?.ok === true) {
+        contactForm.reset();
+        status.textContent = contactForm.dataset.success;
+      } else if (response.status === 429) {
+        status.textContent = contactForm.dataset.rateLimit;
+      } else {
+        status.textContent = contactForm.dataset.error;
+      }
+    } catch {
+      status.textContent = contactForm.dataset.networkError;
+    } finally {
+      for (const field of fields) field.readOnly = false;
+      sending = false;
+      submitButton.disabled = false;
+    }
+  });
+  submitButton.disabled = false;
 }
