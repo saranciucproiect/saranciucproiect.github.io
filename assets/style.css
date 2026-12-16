@@ -216,3 +216,104 @@ body:has(.contact-panel) main { flex: 1; }
 @media (max-width: 350px) {
   .brand { flex-direction: column; align-items: flex-start; gap: .2rem; }
 }
+
+/* Personal contributions on project detail pages */
+.project-contribution {
+  margin-block: 0 clamp(2.5rem, 5vw, 4.5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.project-contribution > p {
+  max-width: 78ch;
+}
+
+.contribution-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.5rem, 1.5vw, 1rem);
+  margin: 1.45rem 0 clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.contribution-metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: .35rem;
+  padding: clamp(.8rem, 2vw, 1.3rem);
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.contribution-metric dt {
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.contribution-metric dd {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.contribution-activities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --activity-gap: clamp(1rem, 2vw, 1.75rem);
+  gap: var(--activity-gap);
+  margin-top: 1rem;
+  align-items: start;
+}
+
+.contribution-activity-column {
+  display: grid;
+  gap: var(--activity-gap);
+}
+
+.contribution-activity-column > div {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.contribution-activities h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.contribution-activities ul {
+  margin: .65rem 0 0;
+  padding-inline-start: 1.2rem;
+}
+
+.contribution-activities li + li {
+  margin-top: .35rem;
+}
+
+.contribution-activities li::marker {
+  color: var(--accent);
+}
+
+@media (max-width: 650px) {
+  .contribution-activities {
+    grid-template-columns: 1fr;
+  }
+
+  .contribution-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .contribution-metric {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .contribution-metric dt { grid-column: 2; grid-row: 1; }
+  .contribution-metric dd { grid-column: 1; grid-row: 1; }
+}
