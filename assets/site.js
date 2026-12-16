@@ -54,21 +54,29 @@ if (hero) {
   updateHero();
 }
 
-const videoFrames = document.querySelectorAll("[data-video]");
-const siteRoot = new URL("../", document.currentScript.src);
-for (const frame of videoFrames) {
-  frame.querySelector("button").addEventListener("click", () => {
+const localVideoHelp = {
+  ro: "Pentru redare în pagină, deschide site-ul prin HTTP sau HTTPS. Poți folosi și linkul YouTube.",
+  en: "Open the site over HTTP or HTTPS to play this video in the page. You can also use the YouTube link.",
+  ru: "Для просмотра в странице откройте сайт по HTTP или HTTPS. Также можно воспользоваться ссылкой на YouTube."
+};
+
+for (const frame of document.querySelectorAll("[data-video]")) {
+  const play = frame.querySelector(".play");
+  const help = frame.nextElementSibling?.querySelector("span");
+
+  if (location.protocol === "file:" && help) {
+    help.setAttribute("role", "status");
+  }
+
+  play.addEventListener("click", () => {
     if (location.protocol === "file:") {
-      const relativePath = location.pathname.slice(siteRoot.pathname.length);
-      const preview = new URL(relativePath, "http://127.0.0.1:8765/");
-      preview.hash = "redare-youtube";
-      location.assign(preview.href);
+      if (help) help.textContent = localVideoHelp[document.documentElement.lang] ?? localVideoHelp.en;
       return;
     }
 
-
     const video = document.createElement("iframe");
-    const params = new URLSearchParams({ autoplay: "1", start: frame.dataset.start });
+    const params = new URLSearchParams({ autoplay: "1", playsinline: "1" });
+    if (frame.dataset.start && frame.dataset.start !== "0") params.set("start", frame.dataset.start);
     video.referrerPolicy = "strict-origin-when-cross-origin";
     video.src = "https://www.youtube-nocookie.com/embed/" + frame.dataset.video + "?" + params;
     video.title = frame.dataset.title;
@@ -77,12 +85,6 @@ for (const frame of videoFrames) {
     frame.replaceChildren(video);
     video.focus();
   });
-}
-
-if (location.hash === "#redare-youtube" && videoFrames.length) {
-  const frame = videoFrames[0];
-  frame.scrollIntoView({ block: "center" });
-  frame.querySelector(".play").focus({ preventScroll: true });
 }
 
 
