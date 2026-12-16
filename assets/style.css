@@ -273,7 +273,8 @@ body:has(.contact-panel) main { flex: 1; }
   gap: var(--activity-gap);
 }
 
-.contribution-activity-column > div {
+.contribution-activity-column > div,
+.contribution-activities--numbered > div {
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--line);
   background: var(--white);
@@ -323,4 +324,10 @@ body:has(.contact-panel) main { flex: 1; }
   .contribution-metrics--units .contribution-metric {
     grid-template-columns: 8rem minmax(0, 1fr);
   }
+}
+
+.contribution-category-number {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: .35rem;
 }
