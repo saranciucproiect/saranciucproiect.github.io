@@ -317,3 +317,10 @@ body:has(.contact-panel) main { flex: 1; }
   .contribution-metric dt { grid-column: 2; grid-row: 1; }
   .contribution-metric dd { grid-column: 1; grid-row: 1; }
 }
+
+/* Reserve room for dimensioned values in compact contribution cards. */
+@media (max-width: 650px) {
+  .contribution-metrics--units .contribution-metric {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
