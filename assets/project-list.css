@@ -9,6 +9,8 @@
 .register table{width:100%;border-collapse:collapse;background:white;text-align:left;line-height:1.48;overflow-wrap:anywhere}
 .register :is(th,td){padding:1rem 1.15rem;vertical-align:top;border-bottom:1px solid var(--line)}
 .register thead{background:var(--navy);color:white;font-size:.9rem}
+.register thead th:first-child{width:4.25rem}
+.register thead th:first-child,.register td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .register thead th:nth-child(2){width:15%}
 .register thead th:last-child{width:26%}
 .register tbody th{background:#e5f2f1;color:var(--accent);font-size:1.13rem;padding-block:.62rem;box-shadow:inset 4px 0 var(--mint)}
