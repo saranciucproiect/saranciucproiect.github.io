@@ -331,3 +331,4 @@ body:has(.contact-panel) main { flex: 1; }
   font-variant-numeric: tabular-nums;
   margin-inline-end: .35rem;
 }
+.hero-bar button:only-child{margin-inline-start:auto}
