@@ -1,0 +1,28 @@
+.midr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  width: fit-content;
+  min-height: 32px;
+  color: var(--mint);
+  font-size: .85rem;
+  font-weight: 650;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+}
+.midr-badge svg { flex: none; }
+.midr-badge:hover, .midr-badge:focus-visible { text-decoration: underline; }
+.midr-verify { display: grid; justify-items: start; gap: .4rem; margin-top: .85rem; }
+.midr-qr { display: block; background: var(--white); }
+.midr-qr img { display: block; width: 132px; height: 132px; }
+.midr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: .9rem;
+  font-weight: 650;
+  text-underline-offset: .22em;
+}
